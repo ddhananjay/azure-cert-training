@@ -7,9 +7,8 @@
 param location string = 'eastus'
 param storageAccountPrefix string = 'stg'
 param storageAccountSku string = 'Standard_LRS'
-param resourceGroupName string = 'myResourceGroup'
 @minLength(3)
-@maxLength(5)
+@maxLength(8)
 param stgNameStr string
 var storageAccountName = '${storageAccountPrefix}${stgNameStr}'
 
