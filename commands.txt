@@ -1,0 +1,5 @@
+az deployment group create -g myresourceGroup --template-file ./arm-template/storage-arm.json
+
+az deployment sub create  --template-file resourceGroup.bicep -l eastus
+
+az deployment sub create  --template-file ./biceps/resourceGroup.bicep -l eastus
