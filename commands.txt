@@ -4,5 +4,6 @@ az deployment sub create  --template-file resourceGroup.bicep -l eastus
 
 az deployment sub create  --template-file ./biceps/resourceGroup.bicep -l eastus
 
-
 New-AzResourceGroupDeployment -Name "mydeploy" -TemplateFile ./arm-template/storage-arm.json -ResourceGroupName "my-app-rg"
+
+New-AzSubscriptionDeployment  -Location "eastus" -TemplateFile "main.json" -TemplateParameterFile "main.parameters.json" 
