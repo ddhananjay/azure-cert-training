@@ -1,0 +1,94 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-08-01/subscriptionDeploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "resourceGroupName": { "type": "string" },
+    "location": { "type": "string", "defaultValue": "[deployment().location]" },
+
+    "vnetName": { "type": "string", "defaultValue": "vnet-main" },
+    "vnetAddressPrefix": { "type": "string", "defaultValue": "10.0.0.0/16" },
+    "subnetName": { "type": "string", "defaultValue": "subnet-vm" },
+    "subnetAddressPrefix": { "type": "string", "defaultValue": "10.0.1.0/24" },
+
+    "vmName": { "type": "string", "defaultValue": "vm-app01" },
+    "vmSize": { "type": "string", "defaultValue": "Standard_B2s" },
+    "adminUsername": { "type": "string" },
+    "adminPasswordOrKey": { "type": "securestring" },
+    "authenticationType": {
+      "type": "string",
+      "defaultValue": "password",
+      "allowedValues": [ "password", "sshPublicKey" ]
+    },
+
+    "_artifactsLocation": {
+      "type": "string",
+      "metadata": { "description": "Base URI where network.json and vm.json are hosted (raw GitHub URL, storage account + SAS, etc.)" }
+    },
+    "_artifactsLocationSasToken": {
+      "type": "securestring",
+      "defaultValue": "",
+      "metadata": { "description": "SAS token if the artifacts location is a storage account container. Leave blank for public URLs like raw GitHub." }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Resources/resourceGroups",
+      "apiVersion": "2021-04-01",
+      "name": "[parameters('resourceGroupName')]",
+      "location": "[parameters('location')]"
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "networkDeployment",
+      "resourceGroup": "[parameters('resourceGroupName')]",
+      "dependsOn": [
+        "[subscriptionResourceId('Microsoft.Resources/resourceGroups', parameters('resourceGroupName'))]"
+      ],
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('_artifactsLocation'), concat('network.json', parameters('_artifactsLocationSasToken')))]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "location": { "value": "[parameters('location')]" },
+          "vnetName": { "value": "[parameters('vnetName')]" },
+          "vnetAddressPrefix": { "value": "[parameters('vnetAddressPrefix')]" },
+          "subnetName": { "value": "[parameters('subnetName')]" },
+          "subnetAddressPrefix": { "value": "[parameters('subnetAddressPrefix')]" }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "vmDeployment",
+      "resourceGroup": "[parameters('resourceGroupName')]",
+      "dependsOn": [
+        "networkDeployment"
+      ],
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('_artifactsLocation'), concat('vm.json', parameters('_artifactsLocationSasToken')))]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "location": { "value": "[parameters('location')]" },
+          "vmName": { "value": "[parameters('vmName')]" },
+          "vmSize": { "value": "[parameters('vmSize')]" },
+          "adminUsername": { "value": "[parameters('adminUsername')]" },
+          "adminPasswordOrKey": { "value": "[parameters('adminPasswordOrKey')]" },
+          "authenticationType": { "value": "[parameters('authenticationType')]" },
+          "subnetId": { "value": "[reference('networkDeployment').outputs.subnetId.value]" }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "resourceGroupName": { "type": "string", "value": "[parameters('resourceGroupName')]" },
+    "vmName": { "type": "string", "value": "[parameters('vmName')]" },
+    "publicIpAddress": { "type": "string", "value": "[reference('vmDeployment').outputs.publicIpAddress.value]" }
+  }
+}

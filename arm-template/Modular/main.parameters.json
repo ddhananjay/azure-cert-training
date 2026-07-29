@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "resourceGroupName": { "value": "rg-demo-modular" },
+    "location": { "value": "eastus" },
+
+    "vnetName": { "value": "vnet-main" },
+    "vnetAddressPrefix": { "value": "10.0.0.0/16" },
+    "subnetName": { "value": "subnet-vm" },
+    "subnetAddressPrefix": { "value": "10.0.1.0/24" },
+
+    "vmName": { "value": "vm-app01" },
+    "vmSize": { "value": "Standard_B2s" },
+    "adminUsername": { "value": "azureuser" },
+    "adminPasswordOrKey": { "value": "REPLACE_ME_OR_PASS_AT_DEPLOY_TIME" },
+    "authenticationType": { "value": "password" },
+
+    "_artifactsLocation": { "value": "https://raw.githubusercontent.com/<your-org>/<your-repo>/main/arm-modular/" },
+    "_artifactsLocationSasToken": { "value": "" }
+  }
+}
